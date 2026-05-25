@@ -150,19 +150,24 @@ private fun prepareDependencies() {
     generatePackageJson(tarballName)
 }
 
-val prepareArchive by tasks.registering {
+val prepareBotFilesTask by tasks.registering {
+    dependsOn(":bot-api:typescript:npmPack")
     doLast {
         prepareBotFiles()
     }
 }
 
-val prepareDeps by tasks.registering {
+val prepareDepsTask by tasks.registering {
     dependsOn(":bot-api:typescript:npmPack")
     doLast {
         prepareDependencies()
     }
 }
 
+val prepareArchive by tasks.registering {
+    dependsOn(prepareBotFilesTask, prepareDepsTask)
+}
+
 tasks.named("build") {
-    dependsOn(prepareArchive, prepareDeps)
+    dependsOn(prepareArchive)
 }
